@@ -163,3 +163,179 @@ function closeInfo(){
 </body>
 </html>
 
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RWA YASH - All Batches</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f5fa;color:#182033}
+header{background:#101d3a;color:white;padding:20px;text-align:center}
+header h1{margin:0;color:#ffd34e}
+nav{background:#17294e;padding:12px;text-align:center}
+nav a{color:white;text-decoration:none;margin:10px;font-weight:bold}
+.hero{padding:28px 15px;text-align:center;background:#e4edff}
+.hero h2{font-size:27px;margin:5px}
+.telegram{display:inline-block;background:#168bd2;color:white;padding:12px 20px;border-radius:8px;text-decoration:none;margin:10px}
+.container{max-width:1100px;margin:auto;padding:18px}
+input,select{width:100%;padding:13px;margin:7px 0;border:1px solid #ccd3df;border-radius:8px;font-size:16px}
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:18px}
+.card{background:white;border-radius:12px;padding:16px;box-shadow:0 3px 12px #0001}
+.card h3{margin:5px 0 10px;color:#173b78}
+.card p{color:#68748a;font-size:14px}
+button{border:0;background:#174b9b;color:white;padding:11px 15px;border-radius:7px;font-size:15px;cursor:pointer}
+button:hover{background:#0d3472}
+#count{font-weight:bold;margin-top:12px}
+.modal{display:none;position:fixed;inset:0;background:#0009;z-index:5;padding:20px;overflow:auto}
+.modalbox{background:white;max-width:450px;margin:60px auto;padding:22px;border-radius:12px}
+.close{float:right;background:#d93636}
+footer{text-align:center;padding:25px;background:#101d3a;color:white;margin-top:30px}
+@media(max-width:500px){.filters{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header>
+<h1>RWA YASH</h1>
+<p>All Study Batches - Learn Together</p>
+</header>
+
+<nav>
+<a href="#home">Home</a>
+<a href="#batches">All Batches</a>
+<a href="#contact">Telegram</a>
+</nav>
+
+<section class="hero" id="home">
+<h2>Welcome to RWA YASH</h2>
+<p>अपने पसंद का बैच खोजें और उसकी जानकारी देखें।</p>
+<a class="telegram" href="https://t.me/+737pWP5k-dczODRl" target="_blank">Join Telegram</a>
+</section>
+
+<main class="container" id="batches">
+<h2>📚 All Batches</h2>
+<input id="search" type="search" placeholder="Batch name, ID या subject खोजें...">
+
+<div class="filters">
+<select id="category">
+<option value="all">All Categories</option>
+<option value="RWA">RWA</option>
+<option value="Army GD">Army GD</option>
+<option value="SSC">SSC</option>
+<option value="Railway">Railway</option>
+<option value="Police">Police</option>
+<option value="GK">GK</option>
+<option value="Other">Other</option>
+</select>
+<select id="sort">
+<option value="asc">ID: Low to High</option>
+<option value="desc">ID: High to Low</option>
+</select>
+</div>
+
+<div id="count"></div>
+<div class="grid" id="batchList"></div>
+</main>
+
+<div class="modal" id="details">
+<div class="modalbox">
+<button class="close" onclick="closeDetails()">Close ✕</button>
+<h2 id="detailName"></h2>
+<p id="detailId"></p>
+<p id="detailCategory"></p>
+<p>इस डेमो बैच की असली वीडियो या PDF अभी जोड़ी नहीं गई है। बैच का सही लिंक मिलने पर यहाँ जोड़ा जा सकता है।</p>
+<a class="telegram" href="https://t.me/+737pWP5k-dczODRl" target="_blank">Telegram Updates</a>
+</div>
+</div>
+
+<section class="container" id="contact">
+<h2>Join Our Telegram</h2>
+<a class="telegram" href="https://t.me/+737pWP5k-dczODRl" target="_blank">Join Now</a>
+</section>
+
+<footer>© 2026 RWA YASH | All Rights Reserved</footer>
+
+<script>
+const categories=["RWA","Army GD","SSC","Railway","Police","GK","Other"];
+const batches=[];
+
+for(let i=1;i<=163;i++){
+  const category=categories[(i-1)%categories.length];
+  batches.push({
+    id:i,
+    name:category+" Study Batch "+i,
+    category:category
+  });
+}
+
+const list=document.getElementById("batchList");
+const search=document.getElementById("search");
+const category=document.getElementById("category");
+const sort=document.getElementById("sort");
+const count=document.getElementById("count");
+
+function renderBatches(){
+  const query=search.value.toLowerCase().trim();
+  let result=batches.filter(batch=>{
+    const matchesText=(batch.name+" "+batch.id+" "+batch.category).toLowerCase().includes(query);
+    const matchesCategory=category.value==="all" || batch.category===category.value;
+    return matchesText && matchesCategory;
+  });
+
+  result.sort((a,b)=>sort.value==="asc"?a.id-b.id:b.id-a.id);
+  count.textContent="Showing "+result.length+" of "+batches.length+" batches";
+  list.innerHTML="";
+
+  if(result.length===0){
+    list.innerHTML="<p>कोई बैच नहीं मिला। दूसरा नाम खोजें।</p>";
+    return;
+  }
+
+  result.forEach(batch=>{
+    const card=document.createElement("div");
+    card.className="card";
+
+    const title=document.createElement("h3");
+    title.textContent=batch.name;
+
+    const id=document.createElement("p");
+    id.textContent="Batch ID: "+batch.id;
+
+    const cat=document.createElement("p");
+    cat.textContent="Category: "+batch.category;
+
+    const btn=document.createElement("button");
+    btn.textContent="View Details";
+    btn.onclick=()=>showDetails(batch);
+
+    card.append(title,id,cat,btn);
+    list.appendChild(card);
+  });
+}
+
+function showDetails(batch){
+  document.getElementById("detailName").textContent=batch.name;
+  document.getElementById("detailId").textContent="Batch ID: "+batch.id;
+  document.getElementById("detailCategory").textContent="Category: "+batch.category;
+  document.getElementById("details").style.display="block";
+}
+
+function closeDetails(){
+  document.getElementById("details").style.display="none";
+}
+
+search.addEventListener("input",renderBatches);
+category.addEventListener("change",renderBatches);
+sort.addEventListener("change",renderBatches);
+document.getElementById("details").addEventListener("click",function(e){
+  if(e.target===this)closeDetails();
+});
+
+renderBatches();
+</script>
+</body>
+</html>
